@@ -63,9 +63,8 @@ The Test phase separately runs the behavioral checker fixtures:
 python3 -m unittest discover -s tools -p 'test_*check.py'
 ```
 
-[Project context CI](../../.github/workflows/project-context.yml) runs both document
-checkers and these fixtures on pull requests and branch pushes selected by its
-`on` configuration; that workflow owns the current branch list.
+The local exact-head gate (ApexOS `GATE_PROFILES` entry `apexradius/.github`) runs both
+document checkers and these fixtures at the exact pull request head before merge.
 A consistent pending review snapshot is not evidence that delivery is complete.
 
 ## Continue
