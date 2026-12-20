@@ -21,7 +21,7 @@ links and headings from code examples. There is no application build or
 configured general-purpose formatter/linter.
 
 Create and activate a repository-local virtual environment, then install the
-pinned validation dependencies before running either checker or their fixtures.
+pinned validation dependencies before running the checker or its fixtures.
 CI installs the same pins.
 
 ```bash
@@ -44,9 +44,9 @@ For committed changes, give `git diff --check` the reviewed base and candidate r
 
 `check_workflow.py [root] [--tracked] [--budget WORDS]` checks the required
 workflow files, local navigation and a default 3,500-word core reading budget.
-A root `README.md` must link to `prompt.md` when present. Local links are checked for path
-case, repository containment and Markdown heading fragments. Its absence is
-allowed, and it does not add to the core reading budget.
+The root `README.md` is required and must link to `prompt.md`. Its words do not
+count toward the core reading budget. Local links are checked for path case,
+repository containment and Markdown heading fragments.
 `--tracked` also checks that checked documents and linked files are tracked or staged. It does not fetch
 external links, inspect live GitHub rendering, or establish agent comprehension.
 
@@ -59,8 +59,8 @@ The Test phase separately runs the behavioral checker fixtures:
 python3 -m unittest discover -s tools -p 'test_*check.py'
 ```
 
-The local exact-head gate (ApexOS `GATE_PROFILES` entry `apexradius/.github`) runs
-the workflow checker and these fixtures at the exact pull request head before merge.
+The local gate runs the workflow checker and these fixtures at the exact pull
+request head before merge.
 Verify delivery separately after approved publication.
 
 ## Continue

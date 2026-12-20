@@ -15,6 +15,7 @@ class WorkflowChecks(unittest.TestCase):
         for name in ['prompt.md','INDEX.md']+[f'docs/workflow/{r}.md' for r in ROLES]:
             (self.root/name).write_text('# Context\n')
         (self.root/'prompt.md').write_text('# Context\n[index](INDEX.md)\n')
+        (self.root/'README.md').write_text('[Start](prompt.md)\n')
     def errors(self, **kwargs):
         return inspect(self.root, **kwargs)[0]
     def link(self, value):
@@ -74,7 +75,13 @@ class WorkflowChecks(unittest.TestCase):
                     self.assertEqual(accepted, result.returncode == 0, result.stdout + result.stderr)
                     if not accepted:
                         self.assertIn('missing anchor:', result.stdout)
-    def test_optional_readme_navigation_public_cli(self):
+    def test_missing_root_readme(self):
+        (self.root/'README.md').unlink()
+        self.assertIn('missing or wrong-case required path: README.md', self.errors())
+    def test_resolved_readme_route(self):
+        (self.root/'README.md').write_text('[Start](docs/../prompt.md)')
+        self.assertEqual([], self.errors())
+    def test_readme_navigation_public_cli(self):
         checker = Path(__file__).with_name('check_workflow.py')
         subprocess.run(['git','init','-q',str(self.root)],check=True)
         subprocess.run(['git','-C',str(self.root),'add','.'],check=True)
