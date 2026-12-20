@@ -83,10 +83,13 @@ class WorkflowChecks(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         for target, accepted in [('prompt.md#missing',False), ('#missing',False),
                 ('missing.md',False), ('Prompt.md',False), ('../other.md',False),
-                ('/outside.md',False), ('prompt.md#context',True), ('#context',True)]:
+                ('/outside.md',False), ('prompt.md#context',True), ('#context',True),
+                ('./prompt.md',True), ('INDEX.md',False)]:
             for link in (f'[Start]({target})', f'[Start][entry]\n\n[entry]: {target}'):
                 with self.subTest(target=target, link=link):
-                    (self.root/'README.md').write_text('# Context\n' + link + '\n')
+                    # Check local fragments alongside the required route to the prompt.
+                    route = '[Start](prompt.md)\n' if target.startswith('#') else ''
+                    (self.root/'README.md').write_text('# Context\n' + route + link + '\n')
                     subprocess.run(['git','-C',str(self.root),'add','README.md'],check=True)
                     result = subprocess.run(command, capture_output=True, text=True)
                     self.assertEqual(accepted, result.returncode == 0, result.stdout + result.stderr)

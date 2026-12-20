@@ -1,13 +1,10 @@
-"""Exercise both public CLIs against rendered-link and quoted-example boundaries."""
-import hashlib
-import json
+"""Exercise both required navigation links against rendered-link and quoted-example boundaries."""
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
 from check_workflow import ROLES
-from check_review import REVIEWED, STAGES
 
 CASES = [
     ('plain', '[go](TARGET)', True),
@@ -38,7 +35,7 @@ CASES = [
 ]
 
 class NavigationContract(unittest.TestCase):
-    def exercise(self, consumer, filename, target):
+    def exercise(self, filename, target):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root/'docs/workflow').mkdir(parents=True)
@@ -47,22 +44,17 @@ class NavigationContract(unittest.TestCase):
             (root/'prompt.md').write_text('[go](INDEX.md)\n')
             (root/'README.md').write_text('[go](prompt.md)\n')
             for label, body, accepted in CASES:
-                with self.subTest(consumer=consumer, case=label):
+                with self.subTest(filename=filename, case=label):
                     (root/filename).write_text(body.replace('TARGET', target))
-                    record = dict(version=1, scope='Public CLI navigation fixture', complete=False,
-                        reviewed_at='2026-09-28T00:00:00+00:00', source_revision='a'*40,
-                        files={name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in REVIEWED},
-                        stages={name:dict(required=True,status='pending',evidence='Synthetic pending stage') for name in STAGES})
-                    (root/'docs/workflow/review.json').write_text(json.dumps(record))
-                    result = subprocess.run([sys.executable, str(Path(__file__).with_name(consumer)), str(root)], capture_output=True, text=True)
+                    result = subprocess.run([sys.executable, str(Path(__file__).with_name('check_workflow.py')), str(root)], capture_output=True, text=True)
                     self.assertEqual(accepted, result.returncode == 0, result.stdout+result.stderr)
                     if not accepted:
-                        expected = 'missing navigation edge' if consumer == 'check_workflow.py' else 'root README must link'
+                        expected = 'missing navigation edge' if filename == 'prompt.md' else 'root README must link'
                         self.assertIn(expected, result.stdout)
     def test_prompt_public_cli(self):
-        self.exercise('check_workflow.py', 'prompt.md', 'INDEX.md')
+        self.exercise('prompt.md', 'INDEX.md')
     def test_readme_public_cli(self):
-        self.exercise('check_review.py', 'README.md', 'prompt.md')
+        self.exercise('README.md', 'prompt.md')
 
 if __name__ == '__main__':
     unittest.main()
