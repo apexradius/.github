@@ -21,15 +21,15 @@ def exact_path(path):
 def inspect(root, tracked=False, budget=3500):
     root = Path(root).resolve()
     errors = []
-    required = ['prompt.md', 'INDEX.md'] + [f'docs/workflow/{name}.md' for name in ROLES]
+    required = ['README.md', 'prompt.md', 'INDEX.md'] + [f'docs/workflow/{name}.md' for name in ROLES]
     for name in required:
         if not exact_path(root / name):
             errors.append(f'missing or wrong-case required path: {name}')
     docs = [root / 'prompt.md', root / 'INDEX.md', *sorted((root / 'docs/workflow').glob('*.md'))]
-    if (root / "README.md").is_file():
-        docs.append(root / "README.md")
+    docs.append(root / "README.md")
     dependencies = set(docs)
     entry_routes_to_index = False
+    readme_routes_to_prompt = False
     for path in docs:
         if not path.is_file():
             continue
@@ -43,6 +43,8 @@ def inspect(root, tracked=False, budget=3500):
             dest = (path.parent / unquote(parsed.path)).resolve() if parsed.path else path
             if path == root / "prompt.md" and dest == root / "INDEX.md":
                 entry_routes_to_index = True
+            if path == root / "README.md" and dest == root / "prompt.md":
+                readme_routes_to_prompt = True
             if dest.is_relative_to(root) and dest.is_file():
                 dependencies.add(dest)
             if not dest.is_relative_to(root):
@@ -52,6 +54,8 @@ def inspect(root, tracked=False, budget=3500):
             elif parsed.fragment and dest.suffix == '.md':
                 if unquote(parsed.fragment) not in heading_anchors(dest.read_text()):
                     errors.append(f'{path.relative_to(root)}: missing anchor: {target}')
+    if not readme_routes_to_prompt:
+        errors.append("root README must link to prompt.md")
     if not entry_routes_to_index:
         errors.append("prompt.md: missing navigation edge to INDEX.md")
     words = sum(len((root / p).read_text().split()) for p in CORE if (root / p).is_file())

@@ -37,4 +37,4 @@ Prior review artifact names: `config-personal-motion-semantic-review.json`. The 
 
 ## Limits
 
-No new fresh-runtime comprehension, deployed behavior, provider operation or release is claimed. The current user request selects work; these scenarios are examples, not standing tasks. Local/CI/merge/knowledge status is recorded separately in review.json.
+No new fresh-runtime comprehension, deployed behavior, provider operation or release is claimed. The current user request selects work; these scenarios are examples, not standing tasks. The file `review.json` records stage outcomes for the historical review.

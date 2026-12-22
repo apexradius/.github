@@ -21,7 +21,7 @@ links and headings from code examples. There is no application build or
 configured general-purpose formatter/linter.
 
 Create and activate a repository-local virtual environment, then install the
-pinned validation dependencies before running either checker or their fixtures.
+pinned validation dependencies before running the checker or its fixtures.
 CI installs the same pins.
 
 ```bash
@@ -35,7 +35,6 @@ Static documentation and hygiene checks:
 ```bash
 git diff --check
 python3 tools/check_workflow.py --tracked
-python3 tools/check_review.py
 gitleaks detect --source . --no-banner --redact
 ```
 
@@ -45,17 +44,14 @@ For committed changes, give `git diff --check` the reviewed base and candidate r
 
 `check_workflow.py [root] [--tracked] [--budget WORDS]` checks the required
 workflow files, local navigation and a default 3,500-word core reading budget.
-When a root `README.md` exists, its local links are checked too, including path
-case, repository containment and Markdown heading fragments. Its absence is
-allowed, and it does not add to the core reading budget.
+The root `README.md` is required and must link to `prompt.md`. Its words do not
+count toward the core reading budget. Local links are checked for path case,
+repository containment and Markdown heading fragments.
 `--tracked` also checks that checked documents and linked files are tracked or staged. It does not fetch
 external links, inspect live GitHub rendering, or establish agent comprehension.
 
-`check_review.py [root]` checks the review snapshot's shape, file hashes,
-entrypoint link and completion/status consistency. After inspecting a changed
-reviewed file, regenerate its SHA256 in `review.json`; never refresh hashes just
-to hide stale review. Keep stage outcomes tied to their actual evidence. The
-historical baseline hashes in REVIEW.md are not current-candidate hashes.
+Keep `review.json` as dated evidence. Record current review results and
+stage outcomes in the pull request. Each requires its own evidence.
 
 The Test phase separately runs the behavioral checker fixtures:
 
@@ -63,9 +59,9 @@ The Test phase separately runs the behavioral checker fixtures:
 python3 -m unittest discover -s tools -p 'test_*check.py'
 ```
 
-The local exact-head gate (ApexOS `GATE_PROFILES` entry `apexradius/.github`) runs both
-document checkers and these fixtures at the exact pull request head before merge.
-A consistent pending review snapshot is not evidence that delivery is complete.
+The local gate runs the workflow checker and these fixtures at the exact pull
+request head before merge.
+Verify delivery separately after approved publication.
 
 ## Continue
 
