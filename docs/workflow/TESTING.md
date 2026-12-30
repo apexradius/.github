@@ -1,13 +1,5 @@
 # GitHub organization metadata - Testing
 
-## Local verification with E.D.I.T.H.
-
-On a Mac with E.D.I.T.H. installed, run `edith plan` from the repository root. It reads the cached default branch. Refresh `origin/main` first. A plan lists checks without running them.
-
-Run `edith verify` on a clean checkout of the proposed commit on the designated verifier. Use the resulting receipt only for that commit. If the verifier refuses or the commit changes, resolve the cause and run it again.
-
-Keep all required project checks, reviews and release approvals. Missing results are a hold. Local success alone never authorizes a merge or deployment.
-
 ## Purpose
 
 | Question | Answer |
